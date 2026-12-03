@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """Build GitHub Pages HTML for a Colosseum first-party plugin.
-
-Guides introduce practical workflows before the generated API reference.
 """
 
 from __future__ import annotations
@@ -54,7 +52,7 @@ API_FUNCTIONS: tuple[tuple[str, str, str], ...] = (
     ("comment", "colosseum_shared.prompt.api.comment", "col.shared.comment"),
 )
 GUIDES: tuple[str, ...] = (
-    "docs/documentation-history.md",
+    "docs/sphinx/source/guides/documentation-history.rst",
     "docs/sphinx/source/guides/recipes.rst",
     "docs/sphinx/source/guides/api_conventions.rst",
     "docs/sphinx/source/guides/getting_started.rst",
@@ -238,7 +236,6 @@ def _write_function_page(
 
 def _write_index(
     api_docs: list[str],
-    guide_names: list[str],
     config_names: list[str],
 ) -> None:
     lines = [
@@ -250,30 +247,13 @@ def _write_index(
         f"`Colosseum core documentation hub <{HUB_URL}>`__",
         "",
     ]
-    development = [
-        name
-        for name in guide_names
-        if name.endswith(
-            (
-                "/development",
-                "/driver-documentation-requests",
-                "/documentation-history",
-            ),
-        )
-    ]
-    learning = [name for name in guide_names if name not in development]
-    learning.sort(
-        key=lambda name: (
-            not name.endswith("/getting_started"),
-            name.endswith("/api_conventions"),
-        ),
-    )
     sections = (
         ("Overview", ["readme"]),
-        ("Getting started and workflows", learning),
-        ("Configuration", config_names),
-        ("API reference", api_docs),
-        ("Development", development),
+        ("Getting started", ["guides/getting_started"]),
+        ("API reference", api_docs + ["guides/api_conventions"]),
+        ("Config reference", config_names),
+        ("Workflows", ["guides/evidence_workflows"]),
+        ("Development", []),
     )
     for caption, names in sections:
         if names:
@@ -347,6 +327,16 @@ def _stage_config_reference() -> list[str]:
     return names
 
 
+def _stage_api_topics() -> None:
+    """Add task-specific documentation to the generated API reference pages."""
+    topics = REPO_ROOT / "docs" / "sphinx" / "source" / "api"
+    for source in sorted(topics.glob("*.rst")):
+        target = SITE_SOURCE / "api" / source.name
+        topic = _sanitize_guide(source.read_text(encoding="utf-8")).strip()
+        page = target.read_text(encoding="utf-8").rstrip()
+        target.write_text(f"{page}\n\n{topic}\n", encoding="utf-8")
+
+
 def stage() -> None:
     # Fail when a root API export has no reference/navigation entry.
     api_source = REPO_ROOT / "colosseum_shared" / "api" / "__init__.py"
@@ -378,7 +368,6 @@ def stage() -> None:
     if not api_docs:
         raise SystemExit("API_MODULES / API_FUNCTIONS must list at least one public API")
 
-    guide_names: list[str] = []
     guides_dir = SITE_SOURCE / "guides"
     for rel in GUIDES:
         src = REPO_ROOT / rel
@@ -386,7 +375,6 @@ def stage() -> None:
             raise SystemExit(f"Missing guide: {src}")
         guides_dir.mkdir(parents=True, exist_ok=True)
         name = Path(rel).stem
-        guide_names.append(f"guides/{name}")
         text = src.read_text(encoding="utf-8")
         if src.suffix == ".md":
             text = subprocess.check_output(
@@ -398,9 +386,10 @@ def stage() -> None:
         text = _sanitize_guide(text)
         (guides_dir / f"{name}.rst").write_text(text, encoding="utf-8")
 
+    _stage_api_topics()
     _write_conf(_read_version())
     config_names = _stage_config_reference()
-    _write_index(api_docs, guide_names, config_names)
+    _write_index(api_docs, config_names)
 
 
 def build_html() -> Path:

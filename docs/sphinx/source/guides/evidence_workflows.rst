@@ -28,8 +28,7 @@ Choose a verification
    * - Ask an operator
      - ``col.shared.prompt.*`` (interactive input required)
 
-See :doc:`recipes` for small complete examples, :doc:`/api/verify` for exact
-verification arguments, and :doc:`/api/regex` for regex modes. Field/regex
+See :ref:`verification-recipes` for small complete examples, :doc:`/api/verify` for arguments, and :doc:`/api/regex` for regex modes. Field/regex
 lookups choose the latest key across domains; keep separate facts under
 separate keys.
 
@@ -107,10 +106,5 @@ replay. Core's runtime execution guide includes a plugin-free numeric/text repla
 procedure. ``verify_env`` compares the prior ``measure_env`` row, so that pair
 can replay a recorded environment snapshot without reading the current value.
 
-Interactive operators
----------------------
 
-Run ``colosseum run examples/operator_prompt.py`` in a terminal. It asks for a
-serial number and the text PASS. This example requires interactive stdin/TTY and
-is deliberately excluded from unattended documentation checks. Prompts are
-procedure operations; a prior DB does not substitute for current operator input.
+See :doc:`/api/prompt` for interactive procedures.

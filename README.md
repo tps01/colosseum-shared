@@ -60,20 +60,6 @@ regex, file/timing checks and optional trial voting. Expected exit: 0, with one
 intentional optional FAIL retained in the results. See
 [portable evidence workflows](https://tps01.github.io/colosseum-shared/guides/evidence_workflows.html).
 
-```python
-import colosseum as col
-
-def main():
-    col.shared.measure_value(key="version", value="v1.2.3")
-    col.shared.regex.verify_match(key="version", pattern=r"^v\d+\.\d+\.\d+$")
-    col.shared.verify.verify_field(key="version", expected_val="v1.2.3")
-
-if __name__ == "__main__":
-    col.config.load_config("examples/configs/config.shared.sim.toml")
-    main()
-    col.endex()
-```
-
 Operator prompts are a separate interactive example:
 `colosseum run examples/operator_prompt.py` (requires stdin/TTY; excluded from CI).
 Shared field/regex checks choose the latest measurement with the key across all
@@ -96,6 +82,6 @@ ruff check .
 mypy
 ```
 
-Historical feature notes: [documentation history](https://tps01.github.io/colosseum-shared/guides/documentation-history.html).
 
-See [starter fuzz testing](tests/fuzz/README.md) for seed replay and optional Atheris runs.
+See [starter fuzz testing](https://github.com/tps01/colosseum-shared/blob/main/tests/fuzz/README.md)
+for seed replay and optional Atheris runs.
