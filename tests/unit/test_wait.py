@@ -110,3 +110,36 @@ def test_wait_rejects_nonfinite(
     with pytest.raises(ValueError, match="finite"):
         col.shared.wait(duration=float("inf"), progress_bar=True)
     assert slept == []
+
+
+def test_desktop_skip_is_scoped_to_one_wait(tmp_path, monkeypatch) -> None:
+    _load(tmp_path, monkeypatch)
+    wait_module = import_module("colosseum_shared.wait")
+    monkeypatch.setenv("COLOSSEUM_GUI_WAIT_DIR", str(tmp_path))
+    stale = tmp_path / "wait-old.skip"
+    stale.touch()
+    seen = []
+    logs = []
+
+    def skip_current(_seconds):
+        active, = tmp_path.glob("wait-*.ready")
+        seen.append(active)
+        active.with_suffix(".skip").touch()
+
+    monkeypatch.setattr(wait_module.time, "sleep", skip_current)
+    monkeypatch.setattr(wait_module._logger, "info", lambda msg, *args: logs.append(msg % args))
+    for _ in range(2):
+        col.shared.wait(duration=60, allow_skip=True)
+    assert len(set(seen)) == 2
+    assert list(tmp_path.glob("wait-*")) == [stale]
+    assert sum("Operator skipped wait" in log for log in logs) == 2
+
+
+def test_skippable_wait_does_not_read_redirected_input(tmp_path, monkeypatch) -> None:
+    _load(tmp_path, monkeypatch)
+    monkeypatch.delenv("COLOSSEUM_GUI_WAIT_DIR", raising=False)
+    monkeypatch.setattr("sys.stdin", None)
+    slept = []
+    monkeypatch.setattr("colosseum_shared.wait.time.sleep", slept.append)
+    col.shared.wait(duration=0.25, allow_skip=True)
+    assert slept == [0.25]
