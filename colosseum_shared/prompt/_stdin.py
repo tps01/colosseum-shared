@@ -139,23 +139,18 @@ def _posix_line(timeout_s: float) -> str | None:
 def _posix_key(timeout_s: float | None) -> bool:
     if sys.platform == "win32":
         raise RuntimeError("posix stdin is not used on Windows")
+    import select
     import termios
     import tty
 
-    if timeout_s is not None:
-        import select
-
-        ready, _, _ = select.select([sys.stdin], [], [], timeout_s)
-        if not ready:
-            return False
     fd = sys.stdin.fileno()
     old_settings = termios.tcgetattr(fd)
     try:
-        tty.setraw(fd)
-        sys.stdin.read(1)
+        tty.setcbreak(fd, termios.TCSANOW)
+        ready, _, _ = select.select([fd], [], [], timeout_s)
+        return bool(ready and os.read(fd, 1))
     finally:
-        termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
-    return True
+        termios.tcsetattr(fd, termios.TCSANOW, old_settings)
 
 
 def _windows_line(timeout_s: float) -> str | None:
