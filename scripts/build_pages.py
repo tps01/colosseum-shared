@@ -52,8 +52,6 @@ API_FUNCTIONS: tuple[tuple[str, str, str], ...] = (
     ("comment", "colosseum_shared.prompt.api.comment", "col.shared.comment"),
 )
 GUIDES: tuple[str, ...] = (
-    "docs/sphinx/source/guides/documentation-history.rst",
-    "docs/sphinx/source/guides/recipes.rst",
     "docs/sphinx/source/guides/api_conventions.rst",
     "docs/sphinx/source/guides/getting_started.rst",
     "docs/sphinx/source/guides/evidence_workflows.rst",
