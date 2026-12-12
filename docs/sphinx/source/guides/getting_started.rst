@@ -1,9 +1,11 @@
 Getting started
 ===============
 
-Install the ``colosseum-shared`` wheel into the same virtual environment as
-``colosseum-core``. This plugin has **no** TOML config sections: pair it with
-equipment, host, messaging, or gui config from those packages.
+``colosseum-shared`` records and checks values through ``col.shared.*``. It does
+not talk to instruments and registers **no** TOML config sections. Install the
+wheel into the same virtual environment as ``colosseum-core``. Pair it with
+equipment, host, messaging, or gui config from those packages when those APIs
+are also used.
 
 1. Config
 ---------
@@ -26,13 +28,10 @@ Save **shared_smoke.py** beside the config file::
        col.shared.verify.verify_field(key="uut_version", expected_val="v1.2.3")
        col.shared.measure_mark(key="t0")
        col.shared.verify.verify_elapsed(key="budget", mark_key="t0", maximum_s=30.0)
-       col.shared.measure_wall_time(key="started_at")
 
-Other common verifies: ``verify_file_exists``, ``verify_new_file``,
-``verify_pass`` / ``verify_fail``, ``col.shared.comment`` (also
-``prompt.comment``). See the package README
-table for the full catalog. RF analysis (``col.shared.signal``) is **not** in
-this package.
+Expected: exit 0 with required PASS checks for the version and the elapsed
+budget. For the full catalog (files, prompts, m-of-n, wall-clock deltas), see
+:doc:`evidence_workflows`.
 
 3. Run
 ------

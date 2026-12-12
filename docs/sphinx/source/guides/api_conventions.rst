@@ -22,9 +22,9 @@ Harmless local helpers opt into ``dry_run="call"`` so the body still runs:
 verifiers that read those facts. Waits, prompts, FAIL injectors, and file or
 process helpers stay on ``"log"``.
 
-Keep measurement keys distinct for separate facts. Instrument IDs and channels
-do not distinguish measurements with the same domain, command, key, and row
-index. See `evidence and verification <https://tps01.github.io/colosseum-core/guides/measurements_verifications.html>`__
+Keep measurement keys distinct for separate facts. Field and regex verifiers
+choose the latest measurement with that ``key`` across **all** domains and
+command names. See `evidence and verification <https://tps01.github.io/colosseum-core/guides/measurements_verifications.html>`__
 for lookup rules and complete failure examples.
 
 The plugin uses Colosseum's standard run artifacts. See the

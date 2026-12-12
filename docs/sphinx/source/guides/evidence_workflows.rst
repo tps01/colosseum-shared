@@ -28,9 +28,10 @@ Choose a verification
    * - Ask an operator
      - ``col.shared.prompt.*`` (interactive input required)
 
-See :ref:`verification-recipes` for small complete examples, :doc:`/api/verify` for arguments, and :doc:`/api/regex` for regex modes. Field/regex
-lookups choose the latest key across domains; keep separate facts under
-separate keys.
+See :ref:`verification-recipes` for small complete examples.
+See :doc:`/api/verify` for arguments and :doc:`/api/regex` for regex modes.
+Field/regex lookups choose the latest key across domains; keep separate facts
+under separate keys.
 
 Complete demonstration
 ----------------------

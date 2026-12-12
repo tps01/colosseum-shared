@@ -8,17 +8,17 @@ API reference (GitHub Pages): <https://tps01.github.io/colosseum-shared/>
 
 Framework hub: <https://tps01.github.io/colosseum-core/>
 
-First-party Colosseum plugin providing `col.shared.*` general utilities:
-timed waits, one-off measurements, generic verifications, regex checks, text
-parsing helpers, and operator prompts. Protocol clients such as SSH live in
-`colosseum-messaging` (`col.messaging.ssh`). RF analysis (`col.shared.signal`)
-is not part of this package.
+First-party Colosseum plugin providing `col.shared.*`: timed waits, one-off
+measurements, generic verifications, regex checks, text parsing helpers, and
+operator prompts. Protocol clients such as SSH live in `colosseum-messaging`
+(`col.messaging.ssh`). RF analysis (`col.shared.signal`) is not part of this
+package.
 
 ## Install
 
 Download the wheel from [GitHub Releases](https://github.com/tps01/colosseum-shared/releases)
-and install it in the same environment as core. Replace `<version>` with
-the downloaded filename. For development, use
+and install it in the same environment as core. Replace `<version>` with the
+version number in the downloaded filename. For development, use
 `python -m pip install -r requirements.txt`.
 
 ```bash
@@ -28,7 +28,7 @@ python -m pip install "./colosseum_shared-<version>-py3-none-any.whl"
 This requires `colosseum-core` `>=0.18,<0.19` and registers the `shared` namespace
 through the `colosseum.plugins` entry point.
 
-## Generic fallbacks
+## Catalog
 
 | Need | API |
 | --- | --- |
@@ -56,9 +56,10 @@ colosseum run examples/portable_checks.py -g examples/configs/config.shared.sim.
 ```
 
 It creates its own file fixtures and demonstrates structured fields, parsing,
-regex, file/timing checks and optional trial voting. Expected exit: 0, with one
-intentional optional FAIL retained in the results. See
-[portable evidence workflows](https://tps01.github.io/colosseum-shared/guides/evidence_workflows.html).
+regex, file and timing checks, and one optional FAIL retained in the results.
+Expected exit: 0. See
+[portable evidence workflows](https://tps01.github.io/colosseum-shared/guides/evidence_workflows.html)
+(including `verify_m_of_n`).
 
 Operator prompts are a separate interactive example:
 `colosseum run examples/operator_prompt.py` (requires stdin/TTY; excluded from CI).
@@ -81,7 +82,6 @@ pytest
 ruff check .
 mypy
 ```
-
 
 See [starter fuzz testing](https://github.com/tps01/colosseum-shared/blob/main/tests/fuzz/README.md)
 for seed replay and optional Atheris runs.
