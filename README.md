@@ -11,8 +11,7 @@ Framework hub: <https://tps01.github.io/colosseum-core/>
 First-party Colosseum plugin providing `col.shared.*`: timed waits, one-off
 measurements, generic verifications, regex checks, text parsing helpers, and
 operator prompts. Protocol clients such as SSH live in `colosseum-messaging`
-(`col.messaging.ssh`). RF analysis (`col.shared.signal`) is not part of this
-package.
+(`col.messaging.ssh`).
 
 ## Install
 
