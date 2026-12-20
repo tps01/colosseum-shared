@@ -12,18 +12,6 @@ _NUMBER_RE = re.compile(
 )
 
 
-def strip_response(text: str) -> str:
-    """Strip leading and trailing whitespace from instrument response text.
-
-    :param text: Raw response string.
-    :type text: str
-
-    :returns: Stripped text.
-    :rtype: str
-    """
-    return text.strip()
-
-
 def parse_float(text: str) -> float:
     """Parse the first floating-point number from a response string.
 

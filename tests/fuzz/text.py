@@ -11,12 +11,10 @@ def check_input(data: bytes) -> None:
         parse_float,
         parse_float_list,
         parse_key_value_lines,
-        strip_response,
     )
 
     data = data[:512]
     text = data.decode("utf-8", errors="replace")
-    assert strip_response(text) == text.strip()
     expected = {}
     for line in text.splitlines():
         key, separator, value = line.partition("=")
