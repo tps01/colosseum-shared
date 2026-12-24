@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from math import isfinite
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -76,6 +77,35 @@ def _skip_request() -> Iterator[Callable[[], bool] | None]:
         termios.tcsetattr(fd, termios.TCSANOW, previous)
 
 
+@contextmanager
+def _logs_above_bar(line: Callable[[], str]) -> Iterator[None]:
+    """Print console logs on their own line, then redraw the bar below them."""
+    wrapped = [
+        handler
+        for handler in logging.getLogger("colosseum").handlers
+        if isinstance(handler, logging.StreamHandler) and not isinstance(handler, logging.FileHandler)
+    ]
+
+    def wrap(emit: Callable[[logging.LogRecord], None]) -> Callable[[logging.LogRecord], None]:
+        def emit_above_bar(record: logging.LogRecord) -> None:
+            if current := line():
+                sys.stdout.write("\r" + " " * len(current) + "\r")
+            emit(record)
+            if current:
+                sys.stdout.write("\r" + current)
+                sys.stdout.flush()
+
+        return emit_above_bar
+
+    for handler in wrapped:
+        handler.emit = wrap(handler.emit)  # type: ignore[method-assign,assignment]
+    try:
+        yield
+    finally:
+        for handler in wrapped:
+            del handler.emit
+
+
 def _sleep_with_progress(
     seconds: float,
     *,
@@ -87,22 +117,27 @@ def _sleep_with_progress(
     if seconds == 0:
         return
     width = 40
+    line = ""
     start = time.monotonic()
-    while True:
-        elapsed = time.monotonic() - start
-        if elapsed >= seconds:
-            break
-        if skip_requested is not None and skip_requested():
+    with _logs_above_bar(lambda: line) if progress_bar else nullcontext():
+        while True:
+            elapsed = time.monotonic() - start
+            if elapsed >= seconds:
+                break
+            if skip_requested is not None and skip_requested():
+                if progress_bar:
+                    print(flush=True)
+                    line = ""
+                _logger.info("Operator skipped wait after %.3f of %.3f s", elapsed, seconds)
+                return
             if progress_bar:
-                print(flush=True)
-            _logger.info("Operator skipped wait after %.3f of %.3f s", elapsed, seconds)
-            return
-        if progress_bar:
-            filled = int(width * elapsed / seconds)
-            bar = "#" * filled + "-" * (width - filled)
-            sys.stdout.write(f"\r[{bar}] {elapsed:5.1f}/{seconds:.1f}s")
-            sys.stdout.flush()
-        time.sleep(min(0.1, seconds - elapsed))
+                filled = int(width * elapsed / seconds)
+                bar = "#" * filled + "-" * (width - filled)
+                line = f"[{bar}] {elapsed:5.1f}/{seconds:.1f}s"
+                sys.stdout.write("\r" + line)
+                sys.stdout.flush()
+            time.sleep(min(0.1, seconds - elapsed))
+        line = ""
     if progress_bar:
         sys.stdout.write(f"\r[{'#' * width}] {seconds:.1f}/{seconds:.1f}s\n")
         sys.stdout.flush()
