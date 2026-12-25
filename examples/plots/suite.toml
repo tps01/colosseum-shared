@@ -1,0 +1,5 @@
+# colosseum run-suite suite.toml -g ../configs/config.shared.sim.toml
+name = "power_plots"
+setup = ["setup.py"]
+tests = [{path = "power_check.py", repeat_count = 5}]
+teardown = ["teardown.py"]

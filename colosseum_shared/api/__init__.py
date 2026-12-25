@@ -1,5 +1,6 @@
 """User-facing `col.shared` namespace."""
 
+from colosseum_shared import plot
 from colosseum_shared.measure import (
     measure_env,
     measure_file_sha256,
@@ -27,6 +28,7 @@ __all__ = [
     "measure_wall_time",
     "meta",
     "parsing",
+    "plot",
     "prompt",
     "regex",
     "run_process",

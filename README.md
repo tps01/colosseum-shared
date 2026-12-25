@@ -9,8 +9,8 @@ API reference (GitHub Pages): <https://tps01.github.io/colosseum-shared/>
 Framework hub: <https://tps01.github.io/colosseum-core/>
 
 First-party Colosseum plugin providing `col.shared.*`: timed waits, one-off
-measurements, generic verifications, regex checks, text parsing helpers, and
-operator prompts. Protocol clients such as SSH live in `colosseum-messaging`
+measurements, generic verifications, regex checks, text parsing helpers,
+operator prompts, and result plots. Protocol clients such as SSH live in `colosseum-messaging`
 (`col.messaging.ssh`).
 
 ## Install
@@ -24,7 +24,7 @@ version number in the downloaded filename. For development, use
 python -m pip install "./colosseum_shared-<version>-py3-none-any.whl"
 ```
 
-This requires `colosseum-core` `>=0.18.2` and registers the `shared` namespace
+This requires `colosseum-core` `>=0.19.0` and matplotlib, and registers the `shared` namespace
 through the `colosseum.plugins` entry point.
 
 ## Catalog
@@ -43,6 +43,10 @@ through the `colosseum.plugins` entry point.
 | Annotate the run | `col.shared.comment(message=…)` |
 | Operator input | `prompt.*` (needs interactive stdin / TTY) |
 | Parse floats / KV | `col.shared.parsing.*` (undecorated helpers, not evidence) |
+| Chart script or suite results | `col.shared.plot.*` |
+
+See the [plotting guide](https://tps01.github.io/colosseum-shared/guides/plotting.html)
+for the script and suite plots.
 
 File reads assume UTF-8. Prompts block on stdin and may require a TTY on Unix.
 

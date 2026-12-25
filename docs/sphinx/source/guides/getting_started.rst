@@ -31,7 +31,8 @@ Save **shared_smoke.py** beside the config file::
 
 Expected: exit 0 with required PASS checks for the version and the elapsed
 budget. For the full catalog (files, prompts, m-of-n, wall-clock deltas), see
-:doc:`evidence_workflows`.
+:doc:`evidence_workflows`. To chart results at the end of a script or suite,
+see :doc:`plotting`.
 
 3. Run
 ------

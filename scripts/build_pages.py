@@ -27,6 +27,7 @@ API_MODULES: tuple[tuple[str, str, str], ...] = (
     ("prompt", "colosseum_shared.prompt.api", "col.shared.prompt"),
     ("parsing", "colosseum_shared.parsing.text", "col.shared.parsing"),
     ("meta", "colosseum_shared.meta.api", "col.shared.meta"),
+    ("plot", "colosseum_shared.plot", "col.shared.plot"),
 )
 # Optional single-function pages: (rst_stem, "module:qualname", displayed name)
 API_FUNCTIONS: tuple[tuple[str, str, str], ...] = (
@@ -55,6 +56,7 @@ GUIDES: tuple[str, ...] = (
     "docs/sphinx/source/guides/api_conventions.rst",
     "docs/sphinx/source/guides/getting_started.rst",
     "docs/sphinx/source/guides/evidence_workflows.rst",
+    "docs/sphinx/source/guides/plotting.rst",
 )
 CONFIG_REFERENCE: tuple[str, ...] = ("docs/sphinx/source/config_reference.rst",)
 CONFIG_PACKAGE = "colosseum_shared"
@@ -250,7 +252,7 @@ def _write_index(
         ("Getting started", ["guides/getting_started"]),
         ("API reference", api_docs + ["guides/api_conventions"]),
         ("Config reference", config_names),
-        ("Workflows", ["guides/evidence_workflows"]),
+        ("Workflows", ["guides/evidence_workflows", "guides/plotting"]),
         ("Development", []),
     )
     for caption, names in sections:
@@ -263,13 +265,14 @@ def _write_index(
 
 
 def _copy_branding() -> None:
-    """Copy Colosseum logo/favicon from a colosseum-core checkout when present."""
+    """Copy repo static files, then the Colosseum logo/favicon from a colosseum-core checkout."""
     static = SITE_SOURCE / "_static"
     static.mkdir(parents=True, exist_ok=True)
     candidates = (
         REPO_ROOT / ".deps" / "colosseum-core" / "docs" / "sphinx" / "source" / "_static",
         REPO_ROOT.parent / "colosseum-core" / "docs" / "sphinx" / "source" / "_static",
     )
+    shutil.copytree(REPO_ROOT / "docs" / "sphinx" / "source" / "_static", static, dirs_exist_ok=True)
     core_static = next((path for path in candidates if path.is_dir()), None)
     if core_static is None:
         return
