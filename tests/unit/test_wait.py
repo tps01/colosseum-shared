@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import logging
+import re
+import sys
 from importlib import import_module
 from pathlib import Path
 
@@ -63,6 +66,31 @@ def test_wait_progress_bar_ticks(
     out = capsys.readouterr().out
     assert "[" + ("#" * 40) + "]" in out
     assert out.endswith("0.3/0.3s\n") or "0.3/0.3s\n" in out
+
+
+def test_wait_progress_bar_stays_below_console_logs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _load(tmp_path, monkeypatch)
+    console = logging.StreamHandler(sys.stdout)
+    console.setFormatter(logging.Formatter("%(message)s"))
+    colosseum_logger = logging.getLogger("colosseum")
+    colosseum_logger.addHandler(console)
+    clock = iter([0.0, 0.15, 0.3])
+    monkeypatch.setattr("colosseum_shared.wait.time.monotonic", lambda: next(clock))
+    monkeypatch.setattr(
+        "colosseum_shared.wait.time.sleep", lambda _s: colosseum_logger.warning("device message"),
+    )
+    try:
+        col.shared.wait(duration=0.3, progress_bar=True)
+        assert "emit" not in vars(console)
+    finally:
+        colosseum_logger.removeHandler(console)
+    out = capsys.readouterr().out
+    assert re.search(r"device message\n\r\[#{20}-{20}\]   0\.1/0\.3s", out)
+    assert out.endswith("0.3/0.3s\n")
 
 
 def test_wait_progress_bar_zero_duration_returns_immediately(
