@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "colosseum-shared"
-version = "0.9.8"
-description = "Colosseum shared utilities plugin (verify, wait, measure, meta, regex, parsing, prompts)"
+version = "0.10.0"
+description = "Colosseum shared utilities plugin (verify, wait, measure, meta, regex, parsing, prompts, plots)"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
-  "colosseum-core>=0.18.2",
+  "colosseum-core>=0.19.0",
+  "matplotlib>=3.8.4,<4",
 ]
 
 [project.entry-points."colosseum.plugins"]
@@ -24,6 +25,7 @@ colosseum_shared = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/integration"]
+markers = ["plot: writes matplotlib PNG plots"]
 
 [tool.black]
 line-length = 120
