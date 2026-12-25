@@ -43,7 +43,10 @@ through the `colosseum.plugins` entry point.
 | Annotate the run | `col.shared.comment(message=…)` |
 | Operator input | `prompt.*` (needs interactive stdin / TTY) |
 | Parse floats / KV | `col.shared.parsing.*` (undecorated helpers, not evidence) |
-| Chart script or suite results | `col.shared.plot.*` ([plotting guide](https://tps01.github.io/colosseum-shared/guides/plotting.html)) |
+| Chart script or suite results | `col.shared.plot.*` |
+
+See the [plotting guide](https://tps01.github.io/colosseum-shared/guides/plotting.html)
+for the script and suite plots.
 
 File reads assume UTF-8. Prompts block on stdin and may require a TTY on Unix.
 
